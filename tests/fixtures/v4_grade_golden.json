@@ -1,0 +1,124 @@
+{
+ "policy": {
+  "version": "text-first-v1",
+  "warn_cut": 0.27972,
+  "danger_cut": 0.86608
+ },
+ "source": "review_model.policy.rules (grade, policy_index)",
+ "cases": [
+  {
+   "probability": 0.0,
+   "level": "SAFE",
+   "policy_index": 100.0,
+   "text_score": 100
+  },
+  {
+   "probability": 0.01,
+   "level": "SAFE",
+   "policy_index": 98.9,
+   "text_score": 99
+  },
+  {
+   "probability": 0.1,
+   "level": "SAFE",
+   "policy_index": 89.3,
+   "text_score": 90
+  },
+  {
+   "probability": 0.2,
+   "level": "SAFE",
+   "policy_index": 78.5,
+   "text_score": 80
+  },
+  {
+   "probability": 0.279719999,
+   "level": "SAFE",
+   "policy_index": 70.0,
+   "text_score": 72
+  },
+  {
+   "probability": 0.27972,
+   "level": "WARN",
+   "policy_index": 69.0,
+   "text_score": 72
+  },
+  {
+   "probability": 0.27972000100000005,
+   "level": "WARN",
+   "policy_index": 69.0,
+   "text_score": 72
+  },
+  {
+   "probability": 0.4,
+   "level": "WARN",
+   "policy_index": 63.1,
+   "text_score": 60
+  },
+  {
+   "probability": 0.5,
+   "level": "WARN",
+   "policy_index": 58.1,
+   "text_score": 50
+  },
+  {
+   "probability": 0.6,
+   "level": "WARN",
+   "policy_index": 53.2,
+   "text_score": 40
+  },
+  {
+   "probability": 0.7,
+   "level": "WARN",
+   "policy_index": 48.2,
+   "text_score": 30
+  },
+  {
+   "probability": 0.8,
+   "level": "WARN",
+   "policy_index": 43.3,
+   "text_score": 20
+  },
+  {
+   "probability": 0.866079999,
+   "level": "WARN",
+   "policy_index": 40.0,
+   "text_score": 13
+  },
+  {
+   "probability": 0.86608,
+   "level": "DANGER",
+   "policy_index": 39.0,
+   "text_score": 13
+  },
+  {
+   "probability": 0.8660800009999999,
+   "level": "DANGER",
+   "policy_index": 39.0,
+   "text_score": 13
+  },
+  {
+   "probability": 0.9,
+   "level": "DANGER",
+   "policy_index": 29.1,
+   "text_score": 10
+  },
+  {
+   "probability": 0.95,
+   "level": "DANGER",
+   "policy_index": 14.6,
+   "text_score": 5
+  },
+  {
+   "probability": 0.99,
+   "level": "DANGER",
+   "policy_index": 2.9,
+   "text_score": 1
+  },
+  {
+   "probability": 1.0,
+   "level": "DANGER",
+   "policy_index": 0.0,
+   "text_score": 0
+  }
+ ]
+}
