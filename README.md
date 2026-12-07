@@ -1,4 +1,63 @@
-# Re:view AI 분석·저장 서비스 (수집/SSE 통합 준비)
+# Re:view AI 분석 서비스
+
+운영 중인 분석 경로는 **P_text v4.0 단독 서비스**다(`app/v4_server.py`, `docker-compose.v4.yml`). Data 서버의 분석 워커가 상품 단위로 `POST /v4/analyze`를 호출한다. 모델 학습과 등급 규칙은 `FireViewLab/review-model`에서 만든다.
+
+## v4.0 단독 서비스
+
+### 실행
+
+```bash
+docker compose -p review-ai-v4 --env-file .env.v4 -f docker-compose.v4.yml up -d --build ai-v4
+```
+
+- MySQL을 쓰지 않고, v4 모델만 올린다.
+- `127.0.0.1:${V4_HOST_PORT}`(기본 8002)에만 열린다. 외부 공개는 앞단 프록시나 터널이 맡는다.
+- 모델 디렉터리는 읽기 전용으로 마운트한다. `inference_config.json`과 `policy.json`이 있어야 한다.
+- `INTERNAL_TOKEN`이나 모델 경로가 없으면 서비스가 시작하지 않는다.
+
+### 설정 (.env.v4)
+
+| 변수 | 기본값 | 설명 |
+|---|---|---|
+| `V4_INTERNAL_TOKEN` | 없음(필수) | Data 서버 `.env`의 `V4_INTERNAL_TOKEN`과 같은 값이다 |
+| `PTEXT_V4_MODEL_HOST_PATH` | `/opt/review-ai-models/ptext-koelectra-v4.0` | 서버의 모델 디렉터리 |
+| `V4_CPUS`, `V4_OMP_NUM_THREADS` | 2.0, 2 | CPU 할당과 추론 스레드. 서버 코어 수에 맞춰 같이 올린다 |
+| `V4_MEMORY_LIMIT` | 2g | 컨테이너 메모리 상한 |
+| `V4_BATCH_SIZE` | 16 | 추론 배치 크기 |
+| `V4_HOST_PORT` | 8002 | 호스트 게시 포트 |
+
+토큰 값은 로그나 채팅에 남기지 않는다.
+
+### API와 계약 (v2.1)
+
+- `GET /health`는 토큰 없이 `{status, model_version, policy_version}`를 돌려준다.
+- `POST /v4/analyze`는 `X-Internal-Token`이 필요하다.
+  - 요청: `{platform, product_id, reviews: [{review_id, content}]}`, 최대 500건
+  - 응답: 리뷰별 `text_probability`, `text_score`, `policy_index`, `level`(SAFE 70~100, WARN 40~69, DANGER 0~39)
+- 요청 형식 오류는 422다. Data는 422를 다시 보내지 않고, 401·403·404·408·429·5xx는 다시 보낸다.
+- 계약 예시 `tests/fixtures/v4_contract.json`은 review-data와 같은 파일이다.
+- 등급 정답표 `tests/fixtures/v4_grade_golden.json`은 review-model과 같은 파일이다.
+- 둘 중 하나를 바꾸면 세 저장소를 함께 바꾼다.
+
+### 배포 뒤 확인
+
+```bash
+docker compose -p review-ai-v4 -f docker-compose.v4.yml ps      # ai-v4 healthy
+curl -s http://127.0.0.1:8002/health                           # model_version, policy_version
+```
+
+Data 서버에서 `crawler ops-check`를 돌리고, `/status` AI 분석 탭에서 v4 서비스 상태와 대기열 감소를 확인한다.
+
+### 롤백
+
+- 코드 롤백: 이전 커밋을 체크아웃하고 같은 명령으로 `--build` 한다. 모델 디렉터리는 그대로다.
+- 모델·규칙 롤백: `PTEXT_V4_MODEL_HOST_PATH`를 이전 모델 디렉터리로 바꾸고 `up -d ai-v4`로 다시 띄운다. `/health`의 버전이 바뀌었는지 확인한다.
+- 서비스를 고치는 동안에는 Data `/status`에서 분석 요청을 일시 정지한다. 대기열은 남고, 다시 시작하면 이어서 처리한다.
+
+## 이전 구조 (운영에서 쓰지 않음)
+
+아래는 v4 단독 전환 전의 통합 분석 서비스 설명이다. 참고용으로 남긴다.
+
 
 Data 서버가 HTTP로 전달한 리뷰를 분석해 JSON을 반환합니다.
 분석 결과는 AI 자체 MySQL DB에 먼저 저장합니다. Redis는 사용하지 않습니다.
